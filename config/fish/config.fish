@@ -39,6 +39,8 @@ alias python python3
 
 alias clock "tty-clock -c -b -u -s -t -C 7"
 
+alias npm-p "npm publish --access=public --//registry.npmjs.org/:_authToken=REMOVED"
+
 function ls
     eza -l --git --icons --header $argv
 end
