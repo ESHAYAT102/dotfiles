@@ -48,6 +48,7 @@ alias s='mosh --ssh="ssh -F /dev/null -i $HOME/.ssh/REMOVED -o IdentitiesOnly=ye
 alias w='ssh "REMOVED"'
 alias q='exit'
 alias n='nvim'
+alias h='herdr'
 alias x='codex'
 alias oc='opencode'
 alias ocl='openclaude'
