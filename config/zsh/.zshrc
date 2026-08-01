@@ -43,6 +43,9 @@ if (( $+commands[zoxide] )); then
   eval "$(zoxide init zsh --cmd cd)"
 fi
 
+export POP_FROM=REMOVED
+
+[[ -r "$HOME/.config/zsh/private.zsh" ]] && source "$HOME/.config/zsh/private.zsh"
 alias ss='ssh -p 23231 REMOVED'
 alias s='mosh --ssh="ssh -F /dev/null -i $HOME/.ssh/REMOVED -o IdentitiesOnly=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts" REMOVED'
 alias w='ssh -i $HOME/.ssh/REMOVED -o IdentitiesOnly=yes "REMOVED"'
@@ -111,3 +114,8 @@ y() {
   fi
   command rm -f -- "$tmp"
 }
+
+export PATH=$PATH:/home/esh/.spicetify
+
+# druk
+export PATH=/home/esh/.druk/bin:$PATH
