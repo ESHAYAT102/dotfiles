@@ -4,5 +4,7 @@
 include "/usr/share/omarchy/default/xcompose"
 
 # Identification
-<Multi_key> <space> <n> : ""
-<Multi_key> <space> <e> : ""
+<Multi_key> <space> <p> : "REMOVED"
+<Multi_key> <space> <e> : "REMOVED"
+<Multi_key> <space> <n> : "REMOVED"
+
