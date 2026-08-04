@@ -43,9 +43,6 @@ if (( $+commands[zoxide] )); then
   eval "$(zoxide init zsh --cmd cd)"
 fi
 
-export POP_FROM=REMOVED
-
-export POP_FROM=REMOVED
 
 [[ -r "$HOME/.config/zsh/private.zsh" ]] && source "$HOME/.config/zsh/private.zsh"
 alias ss='ssh -p 23231 REMOVED'
