@@ -23,7 +23,6 @@ hl.unbind("SUPER + SHIFT + ALT + X")
 hl.unbind("SUPER + C")
 hl.unbind("SUPER + V")
 bind("SUPER + V", "Clipboard manager", "omarchy-shell shell toggle omarchy.clipboard")
-bind("SUPER + T", "Telegram", { launch = "Telegram" })
 bind("SUPER + ALT + T", "Toggle clock", "omarchy-shell esh.clock toggle")
 bind("SUPER + F", "Toggle window floating/tiling", hl.dsp.window.float({ action = "toggle" }))
 bind("SUPER + SHIFT + F", "Full screen", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
@@ -86,7 +85,6 @@ bind(
   "Obsidian",
   [[omarchy-launch-or-focus obsidian "obsidian"]]
 )
-bind("SUPER + D", "Discord", { launch = "discord" })
 bind("SUPER + C", "Code editor", "zeditor")
 bind("SUPER + N", "Neovim", "uwsm app -- $TERMINAL -e nvim")
 bind("SUPER + SHIFT + S", "Music", "sonora")
