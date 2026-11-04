@@ -6,6 +6,8 @@ end
 bind("SUPER + Q", "Close window", hl.dsp.window.close())
 hl.unbind("SUPER + T")
 bind("ALT + SPACE", "Vicinae", "vicinae toggle")
+hl.unbind("SUPER + M")
+hl.unbind("SUPER + CTRL + V")
 
 -- Disable stock Omarchy web app keybindings
 hl.unbind("SUPER + SHIFT + A")
@@ -141,8 +143,6 @@ end
 local caelestia_repeat_locked = { locked = true, repeating = true }
 
 caelestia_bind("SUPER + V", "Caelestia clipboard",
-  "$HOME/.local/bin/caelestia-clipboard-toggle")
-caelestia_bind("SUPER + CTRL + V", "Caelestia clipboard",
   "$HOME/.local/bin/caelestia-clipboard-toggle")
 caelestia_bind("SUPER + period", "Caelestia emoji picker",
   "$HOME/.local/bin/caelestia-launcher-type '>emoji '")
