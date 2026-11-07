@@ -52,8 +52,8 @@ fi
 
 [[ -r "$HOME/.config/zsh/private.zsh" ]] && source "$HOME/.config/zsh/private.zsh"
 alias ss='ssh -p 23231 REMOVED'
-alias s='mosh --ssh="ssh -F /dev/null -i $HOME/.ssh/REMOVED -o IdentitiesOnly=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts" REMOVED'
-alias w='ssh -i $HOME/.ssh/REMOVED -o IdentitiesOnly=yes "REMOVED"'
+alias s='mosh --ssh="ssh -F /dev/null -i $HOME/.ssh/REMOVED -o IdentitiesOnly=yes -o HostKeyAlias=homelab -o UserKnownHostsFile=$HOME/.ssh/known_hosts" REMOVED'
+alias w='ssh -i $HOME/.ssh/REMOVED -o IdentitiesOnly=yes -o HostKeyAlias=windows "REMOVED"'
 alias q='exit'
 alias n='nvim'
 alias h='herdr'
