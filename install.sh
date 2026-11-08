@@ -94,11 +94,7 @@ install_zsh() {
 
   cp config/zsh/.zshrc "$HOME/.zshrc"
 
-  local zsh_theme="omarchy"
-  if [[ "$THEME" == "catppuccin" || "$THEME" == "catppuccin-mocha" ]]; then
-    zsh_theme="catppuccin-mocha"
-  fi
-  sed -i "s/^ZSH_THEME=.*/ZSH_THEME=\"$zsh_theme\"/" "$HOME/.zshrc"
+  sed -i 's/^ZSH_THEME=.*/ZSH_THEME=""/' "$HOME/.zshrc"
 
   # Generate zsh theme from current Omarchy theme colors (if available)
   if [[ -x "$HOME/.config/omarchy/hooks/zsh-theme-from-theme" ]]; then
@@ -309,6 +305,7 @@ install_xcompose() {
 
 install_shell_extras() {
   mkdir -p ~/.local/bin ~/.config/systemd/user
+  install -m 755 bin/theme-switch ~/.local/bin/theme-switch
   cp bin/herdr-tab-next ~/.local/bin/herdr-tab-next
   cp bin/herdr-tab-prev ~/.local/bin/herdr-tab-prev
   cp bin/omarchy-idle-inhibit-on-media ~/.local/bin/omarchy-idle-inhibit-on-media
