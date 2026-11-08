@@ -1,11 +1,11 @@
-@define-color selected-text #cba6f7;
+@define-color selected-text #ccc0ec;
 @define-color text #e6e6e6;
 @define-color base #0d0d0d;
-@define-color border #cba6f766;
+@define-color border #ccc0ec66;
 @define-color foreground #f2f2f2;
 @define-color background #000000;
 @define-color hover #2a2a2a;
-@define-color accent #cba6f7;
+@define-color accent #ccc0ec;
 
 window {
   background: transparent;

@@ -1,0 +1,9 @@
+#!/bin/bash
+set -euo pipefail
+
+theme="$HOME/.local/state/omarchy/current/theme"
+config="$HOME/.config/yazi"
+[[ -f "$theme/yazi.toml" && -f "$theme/yazi.tmTheme" ]] || exit 0
+mkdir -p "$config"
+install -m 644 "$theme/yazi.tmTheme" "$config/omarchy.tmTheme"
+install -m 644 "$theme/yazi.toml" "$config/theme.toml"

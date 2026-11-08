@@ -1,5 +1,5 @@
 export ZSH="$HOME/.oh-my-zsh"
-ZSH_THEME="catppuccin-mocha"
+ZSH_THEME=""
 
 plugins=(
   git
@@ -13,9 +13,15 @@ ZSH_AUTOSUGGEST_STRATEGY=(history completion)
 
 source "$ZSH/oh-my-zsh.sh"
 
-# Regenerate shell prompt colors from the active Omarchy theme
-~/.config/omarchy/hooks/starship-from-theme 2>/dev/null
-~/.config/omarchy/hooks/zsh-theme-from-theme 2>/dev/null
+# Read current theme colors before each prompt, including after a theme switch.
+autoload -Uz add-zsh-hook
+_omarchy_prompt_theme() {
+  local theme_prompt="$HOME/.local/state/omarchy/current/theme/zsh-prompt.zsh"
+  [[ -r "$theme_prompt" ]] && source "$theme_prompt"
+  return 0
+}
+add-zsh-hook precmd _omarchy_prompt_theme
+_omarchy_prompt_theme
 
 # Delete whole words with Ctrl+Backspace and Ctrl+Delete. The extra CSI-u
 # bindings cover terminals that use the modern keyboard protocol.

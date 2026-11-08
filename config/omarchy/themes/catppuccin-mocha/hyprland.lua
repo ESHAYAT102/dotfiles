@@ -1,4 +1,4 @@
-local active_border_color = "rgba(cba6f780)"
+local active_border_color = "rgba(ccc0ec80)"
 local inactive_border_color = "rgba(595959aa)"
 
 hl.config({
