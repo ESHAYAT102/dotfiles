@@ -1,6 +1,6 @@
 # dotfiles
 
-Personal configs for an Omarchy (Arch + Hyprland) setup. Everything installs
+Personal configs for my Omarchy (Arch + Hyprland) setup. Everything installs
 via `install.sh` — no manual copying needed.
 
 ## Usage
