@@ -59,7 +59,7 @@ fi
 [[ -r "$HOME/.config/zsh/private.zsh" ]] && source "$HOME/.config/zsh/private.zsh"
 alias ss='ssh -i $HOME/.ssh/id_ed25519_homelab -o IdentitiesOnly=yes -p 23231 eshayat@100.67.77.122'
 alias s='mosh --ssh="ssh -F /dev/null -i $HOME/.ssh/id_ed25519_homelab -o IdentitiesOnly=yes -o HostKeyAlias=homelab -o UserKnownHostsFile=$HOME/.ssh/known_hosts" eshayat@100.67.77.122'
-alias w='ssh -i $HOME/.ssh/id_ed25519_windows -o IdentitiesOnly=yes -o HostKeyAlias=windows "Md Anisur Rahman@100.77.108.93"'
+alias w='ssh -i $HOME/.ssh/id_ed25519_windows -o IdentitiesOnly=yes -o HostKeyAlias=windows -t "Md Anisur Rahman@100.77.108.93" pwsh -NoLogo'
 alias q='exit'
 alias n='nvim'
 alias h='herdr'
