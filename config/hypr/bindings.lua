@@ -95,7 +95,7 @@ bind("SUPER + SHIFT + M", "kew", "uwsm app -- $TERMINAL -e kew")
 bind("SUPER + ALT + M", "Cliamp", "uwsm app -- $TERMINAL -e cliamp")
 bind("SUPER + ALT + S", "Share", "localsend")
 bind("SUPER + I", "Settings", "omarchy-menu toggle setup")
-bind("SUPER + ALT + SPACE", "Confetti", "omarchy-shell esh.confetti fire")
+bind("SUPER + ALT + SPACE", "Confetti", "confetti-fire")
 bind("SUPER + X", "Dictation", "voxtype record toggle")
 
 local repeat_locked = { locked = true, repeating = true }
