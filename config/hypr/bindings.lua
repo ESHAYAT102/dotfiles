@@ -96,8 +96,6 @@ bind("SUPER + ALT + M", "Cliamp", "uwsm app -- $TERMINAL -e cliamp")
 bind("SUPER + ALT + S", "Share", "localsend")
 bind("SUPER + I", "Settings", "omarchy-menu toggle setup")
 bind("SUPER + ALT + SPACE", "Confetti", "confetti-fire")
--- Storage card: the Island notch grows into the disk breakdown (island mode only).
-bind("SUPER + CTRL + SHIFT + S", "Storage", "omarchy-shell guilhermerisu.island show storage")
 bind("SUPER + X", "Dictation", "voxtype record toggle")
 
 local repeat_locked = { locked = true, repeating = true }
