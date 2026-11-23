@@ -123,6 +123,9 @@ bind("CTRL + ALT + SHIFT + TAB", "Herdr previous tab", "herdr-tab-prev")
 
 bind("SUPER + SLASH", "Keybinds", "omarchy-keybindings-toggle")
 
+-- Omarchy ships a Quake console on this same key; drop it so the scratchpad toggles cleanly.
+hl.unbind("SUPER + code:49")
+hl.unbind("SUPER + SHIFT + code:49")
 bind("SUPER + grave", "Toggle scratchpad", hl.dsp.workspace.toggle_special("scratchpad"))
 bind("SUPER + SHIFT + grave", "Move window to scratchpad",
   hl.dsp.window.move({ workspace = "special:scratchpad", follow = false }))
