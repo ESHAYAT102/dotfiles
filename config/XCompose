@@ -7,6 +7,7 @@ include "/usr/share/omarchy/default/xcompose"
 <Multi_key> <space> <p> : "01946113366"
 <Multi_key> <space> <e> : "eshayat.wasiu@gmail.com"
 <Multi_key> <space> <n> : "Eshayat Al-Wasiu"
+<Multi_key> <space> <w> : "eshayat.com"
 
 include "%L"
 
