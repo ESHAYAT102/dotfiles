@@ -189,13 +189,7 @@ install_omarchy() {
   cp config/omarchy/hooks/zsh-theme-from-theme ~/.config/omarchy/hooks/theme-set.d/zsh-theme-from-theme
   chmod +x ~/.config/omarchy/hooks/theme-set.d/starship-from-theme ~/.config/omarchy/hooks/theme-set.d/zsh-theme-from-theme
 
-  local arcdock_dir="$HOME/.config/omarchy/plugins/io.github.claudsondouglas.arcdock"
   local arcdock_config="$HOME/.config/omarchy/arc-dock.json"
-  local arcdock_raw="https://get.eshayat.com/archon/arcdock"
-  if [[ -d "$arcdock_dir" ]]; then
-    curl -fsSL "$arcdock_raw/Arcdock.qml" -o "$arcdock_dir/Arcdock.qml" 2>/dev/null || true
-    curl -fsSL "$arcdock_raw/ArcSlot.qml" -o "$arcdock_dir/ArcSlot.qml" 2>/dev/null || true
-  fi
   if [[ -f "$arcdock_config" ]]; then
     local arcdock_config_tmp
     arcdock_config_tmp=$(mktemp)
