@@ -3,7 +3,7 @@ Description=Inhibit idle while MPRIS media is playing
 After=graphical-session.target
 
 [Service]
-ExecStart=/home/esh/.local/bin/omarchy-idle-inhibit-on-media
+ExecStart=%h/.local/bin/omarchy-idle-inhibit-on-media
 Restart=always
 RestartSec=3
 

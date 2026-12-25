@@ -72,6 +72,106 @@ case "$THEME" in
   catppuccin) THEME="catppuccin-mocha" ;;
 esac
 
+# Asks for something personal and prints the answer: nothing if you press Enter,
+# or when there is no terminal to ask on.
+ask() {
+  local reply=""
+  [[ ! -t 0 ]] || read -rp "$1" reply || reply=""
+  printf '%s' "$reply"
+}
+
+# Install a file, keeping a different existing one as <name>.~N~. A symlink is
+# renamed, so its target is left untouched.
+copy_with_backup() {
+  cmp -s "$1" "$2" && return 0
+  cp --backup=numbered "$1" "$2"
+}
+
+# Personal lines (SSH and mosh aliases, POP_FROM) belong in private.zsh, not in
+# this repository. Copies the ones in the current ~/.zshrc there before that file
+# is replaced, and asks for POP_FROM if neither file has it. Existing entries in
+# private.zsh always win. Fails without changing anything if it cannot save them.
+save_private_zsh() {
+  local private="$HOME/.config/zsh/private.zsh"
+  local line name target pop_from added=""
+  local -A found=()
+
+  if [[ -r "$HOME/.zshrc" ]]; then
+    while IFS= read -r line || [[ -n $line ]]; do
+      if [[ $line =~ ^[[:space:]]*alias[[:space:]]+([[:alnum:]_.-]+)=(.*[^[:alnum:]_])?(ssh|mosh)([^[:alnum:]_]|$) ]]; then
+        name="alias ${BASH_REMATCH[1]}"
+      elif [[ $line =~ ^[[:space:]]*(export[[:space:]]+)?POP_FROM= ]]; then
+        name="POP_FROM"
+      else
+        continue
+      fi
+      grep -qxF -e "$line" config/zsh/.zshrc && continue
+      # The last definition is the one in effect.
+      found[$name]=$line
+    done < "$HOME/.zshrc"
+  fi
+
+  if [[ -e $private && ! -r $private ]]; then
+    echo "Warning: cannot read $private" >&2
+    return 1
+  fi
+
+  for name in "${!found[@]}"; do
+    line=${found[$name]}
+    if has_private_entry "$name"; then
+      grep -qxF -e "$line" "$private" ||
+        echo "Note: kept the $name entry in $private; the one in ~/.zshrc differs and stays in its backup" >&2
+    elif ! zsh -nf /dev/stdin <<< "$line" 2>/dev/null; then
+      echo "Note: could not move the $name entry; it stays in the ~/.zshrc backup" >&2
+    else
+      added+="$line"$'\n'
+    fi
+  done
+
+  if [[ -z ${found[POP_FROM]:-} ]] && ! has_private_entry POP_FROM; then
+    pop_from=$(ask "Email address Pop sends from (Enter to skip): ")
+    [[ -z $pop_from ]] || added+="export POP_FROM=$(printf '%q' "$pop_from")"$'\n'
+  fi
+
+  [[ -n $added ]] || return 0
+
+  # Follow a symlink only to a regular file outside this checkout, so nothing
+  # personal ends up in a file that could be committed.
+  if [[ -e $private || -L $private ]] && [[ ! -f $private ]]; then
+    echo "Warning: $private is not a regular file" >&2
+    return 1
+  fi
+  target=$(realpath -m -- "$private") || return 1
+  if [[ $target == "$(realpath -- "$SCRIPT_DIR")"/* ]]; then
+    echo "Warning: $private points into this repository" >&2
+    return 1
+  fi
+  if [[ $target != "$(realpath -- "$HOME")/.config/zsh/private.zsh" ]] &&
+    git -C "$(dirname -- "$target")" rev-parse --is-inside-work-tree >/dev/null 2>&1 &&
+    ! git -C "$(dirname -- "$target")" check-ignore -q -- "$target"; then
+    echo "Warning: $private points into a git repository" >&2
+    return 1
+  fi
+
+  if [[ -s $target && -n $(tail -c 1 -- "$target") ]]; then
+    added=$'\n'"$added"
+  fi
+  (umask 077 && : >> "$target") && chmod 600 -- "$target" && printf '%s' "$added" >> "$target"
+}
+
+# Whether private.zsh already defines "alias <name>" or a variable.
+has_private_entry() {
+  local private="$HOME/.config/zsh/private.zsh" pattern
+  [[ -f $private ]] || return 1
+  if [[ $1 == "alias "* ]]; then
+    pattern="^[[:space:]]*alias[[:space:]]+(-g[[:space:]]+)?${1#alias }="
+    pattern=${pattern//./\\.}
+  else
+    pattern="^[[:space:]]*((export|typeset|declare)[[:space:]]+(-[[:alpha:]]+[[:space:]]+)*)?$1="
+  fi
+  grep -qE -e "$pattern" "$private"
+}
+
 install_fastfetch() {
   mkdir -p ~/.config/fastfetch
   cp config/fastfetch/config.jsonc ~/.config/fastfetch/config.jsonc
@@ -98,9 +198,11 @@ install_zsh() {
     fi
   done
 
-  cp config/zsh/.zshrc "$HOME/.zshrc"
-
-  sed -i 's/^ZSH_THEME=.*/ZSH_THEME=""/' "$HOME/.zshrc"
+  if save_private_zsh; then
+    copy_with_backup config/zsh/.zshrc "$HOME/.zshrc"
+  else
+    echo "Warning: could not save personal lines to ~/.config/zsh/private.zsh, so ~/.zshrc was left as it is" >&2
+  fi
 
   # Generate zsh theme from current Omarchy theme colors (if available)
   if [[ -x "$HOME/.config/omarchy/hooks/zsh-theme-from-theme" ]]; then
@@ -155,13 +257,6 @@ install_herdr() {
   mkdir -p ~/.config/herdr
   cp "config/herdr/$herdr_theme/config.toml" ~/.config/herdr/config.toml
   echo "Herdr theme applied: $herdr_theme"
-}
-
-# Install a file, keeping a different existing one as <name>.~N~. A symlink is
-# renamed, so its target is left untouched.
-copy_with_backup() {
-  cmp -s "$1" "$2" && return 0
-  cp --backup=numbered "$1" "$2"
 }
 
 install_hypr() {
@@ -272,7 +367,10 @@ install_uwsm() {
 install_vicinae() {
   mkdir -p ~/.config/vicinae ~/.local/share/vicinae/shortcuts ~/.local/share/vicinae/extensions
   cp config/vicinae/settings.json ~/.config/vicinae/settings.json
-  cp local/share/vicinae/shortcuts/shortcuts.json ~/.local/share/vicinae/shortcuts/shortcuts.json
+  # Shortcuts are edited in Vicinae, so existing ones are kept.
+  if [[ ! -e ~/.local/share/vicinae/shortcuts/shortcuts.json && ! -L ~/.local/share/vicinae/shortcuts/shortcuts.json ]]; then
+    cp local/share/vicinae/shortcuts/shortcuts.json ~/.local/share/vicinae/shortcuts/shortcuts.json
+  fi
   cp -r local/share/vicinae/extensions/. ~/.local/share/vicinae/extensions/
 }
 
@@ -313,7 +411,30 @@ install_zed() {
 }
 
 install_xcompose() {
-  cp config/XCompose ~/.XCompose
+  # Compose, Space, then n, e, p or w types your name, email, phone number or
+  # website. Those are yours, so they are asked for here and not kept in this
+  # repository. What ~/.XCompose already has stays when you press Enter.
+  local pair key label saved value added="" built
+  for pair in "n:name" "e:email address" "p:phone number" "w:website"; do
+    key=${pair%%:*} label=${pair#*:}
+    saved=$(grep -m1 -E "^[[:space:]]*<Multi_key>[[:space:]]+<space>[[:space:]]+<$key>[[:space:]]*:" ~/.XCompose 2>/dev/null || true)
+    if [[ -n $saved ]]; then
+      value=$(ask "Your $label (Enter to keep the saved one): ")
+    else
+      value=$(ask "Your $label (Enter to skip): ")
+    fi
+    if [[ -n $value ]]; then
+      value=${value//\\/\\\\}
+      value=${value//\"/\\\"}
+      saved="<Multi_key> <space> <$key> : \"$value\""
+    fi
+    [[ -z $saved ]] || added+="$saved"$'\n'
+  done
+
+  built=$(mktemp)
+  ADDED="$added" awk '{ print } /^# Identification/ { printf "%s", ENVIRON["ADDED"] }' config/XCompose > "$built"
+  copy_with_backup "$built" ~/.XCompose
+  rm -f "$built"
 }
 
 install_shell_extras() {

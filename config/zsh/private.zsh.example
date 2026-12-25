@@ -1,0 +1,7 @@
+# Personal lines for ~/.config/zsh/private.zsh, which ~/.zshrc sources. Keep that
+# file mode 600. This example is not installed; copy what you need from it.
+#
+# alias s='mosh user@server.example'
+# alias w='ssh -i "$HOME/.ssh/id_ed25519" -t user@windows.example pwsh -NoLogo'
+# export POP_FROM="you@example.com"
+# export EXAMPLE_API_KEY="..."
