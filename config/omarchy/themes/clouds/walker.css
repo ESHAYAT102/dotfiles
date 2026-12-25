@@ -59,14 +59,14 @@ window child {
 window child:selected,
 window child:focus,
 window child:checked {
-  background: alpha(@hover, 0.2);
-  color: @border;
+  background: @hover;
+  color: @selected-text;
   font-weight: 600;
 }
 
 window child:active {
-  background: @border;
-  color: @border;
+  background: @hover;
+  color: @selected-text;
   transform: scale(0.98);
 }
 
@@ -78,8 +78,9 @@ window .item-box .title {
 
 window child:selected .title,
 window child:focus .title,
-window child:checked .title {
-  color: @border;
+window child:checked .title,
+window child:active .title {
+  color: @selected-text;
   font-weight: 600;
 }
 
@@ -90,8 +91,9 @@ window .item-box .subtitle {
 
 window child:selected .subtitle,
 window child:focus .subtitle,
-window child:checked .subtitle {
-  color: alpha(@border, 0.8);
+window child:checked .subtitle,
+window child:active .subtitle {
+  color: @text;
 }
 
 window .item-box .icon {
