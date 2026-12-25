@@ -6,6 +6,8 @@
 # @vicinae.keywords ["celebrate", "celebration", "party"]
 # @vicinae.description Fire confetti across every screen
 
+import errno
+import fcntl
 import math
 import os
 import random
@@ -152,17 +154,39 @@ def relaunch(fd, _condition):
     return True
 
 
+def open_listener(fifo):
+    # Serialize the check and listener startup so two first launches cannot
+    # both become readers. The FIFO stays available for the JavaScript caller.
+    with open(fifo + ".lock", "a", opener=lambda path, flags: os.open(path, flags, 0o600)) as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
+            os.mkfifo(fifo, 0o600)
+        except FileExistsError:
+            pass
+        try:
+            writer = os.open(fifo, os.O_WRONLY | os.O_NONBLOCK)
+        except OSError as error:
+            if error.errno != errno.ENXIO:
+                raise
+            return os.open(fifo, os.O_RDWR | os.O_NONBLOCK)
+        try:
+            os.write(writer, b"1")
+        finally:
+            os.close(writer)
+        return None
+
+
 if __name__ == "__main__":
     if "--self-test" in sys.argv:
         self_test()
         raise SystemExit
-    fifo = os.path.join(os.environ.get("XDG_RUNTIME_DIR", tempfile.gettempdir()),
+    fifo = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or tempfile.gettempdir(),
                         f"vicinae-confetti-{os.getuid()}")
-    try:
-        os.mkfifo(fifo, 0o600)
-    except FileExistsError:
-        pass
-    fifo_fd = os.open(fifo, os.O_RDWR | os.O_NONBLOCK)
-    GLib.io_add_watch(fifo_fd, GLib.IO_IN, relaunch)
-    launch()
-    Gtk.main()
+    fifo_fd = open_listener(fifo)
+    if fifo_fd is not None:
+        try:
+            GLib.io_add_watch(fifo_fd, GLib.IO_IN, relaunch)
+            launch()
+            Gtk.main()
+        finally:
+            os.close(fifo_fd)
