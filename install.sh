@@ -5,10 +5,12 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
 THEME=""
+REPLACE_MONITORS=0
 
 usage() {
-  echo "Usage: $0 [--all|--select] [--theme <name>]" >&2
+  echo "Usage: $0 [--all|--select] [--theme <name>] [--replace-monitors]" >&2
   echo "  --theme: catppuccin or clouds (default: first found)" >&2
+  echo "  --replace-monitors: install the bundled monitor settings with Hyprland" >&2
   exit 2
 }
 
@@ -45,6 +47,10 @@ while [[ $# -gt 0 ]]; do
       [[ $# -lt 2 ]] && usage
       THEME="$2"
       shift 2
+      ;;
+    --replace-monitors)
+      REPLACE_MONITORS=1
+      shift
       ;;
     *)
       usage
@@ -151,17 +157,30 @@ install_herdr() {
   echo "Herdr theme applied: $herdr_theme"
 }
 
+# Install a file, keeping a different existing one as <name>.~N~. A symlink is
+# renamed, so its target is left untouched.
+copy_with_backup() {
+  cmp -s "$1" "$2" && return 0
+  cp --backup=numbered "$1" "$2"
+}
+
 install_hypr() {
-  mkdir -p ~/.config/hypr/color
+  mkdir -p ~/.config/hypr
   cp config/hypr/autostart.lua ~/.config/hypr/autostart.lua
   cp config/hypr/bindings.lua ~/.config/hypr/bindings.lua
   cp config/hypr/hyprland.lua ~/.config/hypr/hyprland.lua
   cp config/hypr/hyprlock.conf ~/.config/hypr/hyprlock.conf
   cp config/hypr/input.lua ~/.config/hypr/input.lua
   cp config/hypr/looknfeel.lua ~/.config/hypr/looknfeel.lua
-  cp config/hypr/monitors.lua ~/.config/hypr/monitors.lua
   cp config/hypr/.luarc.json ~/.config/hypr/.luarc.json
-  cp config/hypr/color/CMN141E.icc ~/.config/hypr/color/CMN141E.icc
+  if (( REPLACE_MONITORS )); then
+    mkdir -p ~/.config/hypr/color
+    copy_with_backup config/hypr/color/CMN141E.icc ~/.config/hypr/color/CMN141E.icc
+    copy_with_backup config/hypr/monitors.lua ~/.config/hypr/monitors.lua
+  elif [[ ! -e ~/.config/hypr/monitors.lua && ! -L ~/.config/hypr/monitors.lua ]]; then
+    # hyprland.lua requires this module. An empty module keeps auto-detection.
+    (set -o noclobber; printf '%s\n' '-- Add local monitor settings here.' > ~/.config/hypr/monitors.lua)
+  fi
 }
 
 install_nvim() {
