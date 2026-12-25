@@ -50,3 +50,23 @@ Flags:
 Theme files live under `config/<app>/<theme>/` (e.g. `config/gtk/clouds/`,
 `config/yazi/catppuccin-mocha/`); the installer copies the one matching
 `--theme`.
+
+## Personal details
+
+Nothing personal is kept in this repository. The installer asks for it when run
+in a terminal. Press Enter to skip a question or keep the saved value:
+
+| Config    | Asks for                         | Saved in                                      |
+| --------- | -------------------------------- | --------------------------------------------- |
+| XCompose  | name, email, phone and website   | `~/.XCompose` (Compose, Space, then `n`, `e`, `p` or `w`) |
+| Zsh Shell | the address Pop sends email from | `POP_FROM` in `~/.config/zsh/private.zsh`     |
+
+`~/.zshrc` loads `~/.config/zsh/private.zsh`, the place for SSH aliases and
+credentials; see `config/zsh/private.zsh.example`. When upgrading, the installer
+copies SSH and mosh aliases and `POP_FROM` from the old `~/.zshrc` into it, and
+never changes entries that are already there. It copies only plain one-line
+definitions and names any others, such as those inside an `if`, so you can add
+them from the backup yourself. To change a saved `POP_FROM`, edit that file.
+
+A replaced `~/.zshrc` or `~/.XCompose` is kept as `.zshrc.~1~`, `.XCompose.~1~`
+and so on. Existing Vicinae shortcuts are never replaced.

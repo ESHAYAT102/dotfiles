@@ -4,10 +4,6 @@
 include "/usr/share/omarchy/default/xcompose"
 
 # Identification
-<Multi_key> <space> <p> : "REMOVED"
-<Multi_key> <space> <e> : "REMOVED"
-<Multi_key> <space> <n> : "REMOVED"
-<Multi_key> <space> <w> : "eshayat.com"
 
 include "%L"
 

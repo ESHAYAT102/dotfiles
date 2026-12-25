@@ -34,7 +34,8 @@ bindkey '^[[57349;5u' kill-word
 # Let Tab accept autosuggestions the same way as Right Arrow.
 bindkey '^I' forward-char
 
-# Keep machine-specific credentials out of the dotfiles repository.
+# Keep credentials, SSH aliases and personal details out of the dotfiles
+# repository. See config/zsh/private.zsh.example there.
 [[ -r "$HOME/.config/zsh/private.zsh" ]] && source "$HOME/.config/zsh/private.zsh"
 
 typeset -U path PATH
@@ -49,7 +50,6 @@ path=(
 )
 
 export BAT_THEME="Catppuccin Mocha"
-export POP_FROM="REMOVED"
 
 if (( $+commands[zoxide] )); then
   eval "$(zoxide init zsh)"
@@ -57,8 +57,6 @@ if (( $+commands[zoxide] )); then
 fi
 
 [[ -r "$HOME/.config/zsh/private.zsh" ]] && source "$HOME/.config/zsh/private.zsh"
-alias s='mosh --ssh="ssh -F /dev/null -i $HOME/.ssh/REMOVED -o IdentitiesOnly=yes -o HostKeyAlias=homelab -o UserKnownHostsFile=$HOME/.ssh/known_hosts" REMOVED'
-alias w='ssh -i $HOME/.ssh/REMOVED -o IdentitiesOnly=yes -o HostKeyAlias=windows -t "REMOVED" pwsh -NoLogo'
 alias q='exit'
 alias n='nvim'
 alias h='herdr'
@@ -179,7 +177,7 @@ y() {
   command rm -f -- "$tmp"
 }
 
-export PATH=$PATH:/home/esh/.spicetify
+export PATH="$PATH:$HOME/.spicetify"
 
 # try - ephemeral workspace manager
 export TRY_NO_DATE=1
