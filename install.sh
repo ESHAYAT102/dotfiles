@@ -87,25 +87,49 @@ copy_with_backup() {
   cp --backup=numbered "$1" "$2"
 }
 
+# Same, for files that may hold personal values: the backup is private.
+copy_with_private_backup() {
+  if [[ -f $2 && ! -L $2 ]] && ! cmp -s "$1" "$2"; then
+    chmod go= -- "$2" || true
+  fi
+  copy_with_backup "$1" "$2"
+}
+
 # Personal lines (SSH and mosh aliases, POP_FROM) belong in private.zsh, not in
 # this repository. Copies the ones in the current ~/.zshrc there before that file
 # is replaced, and asks for POP_FROM if neither file has it. Existing entries in
-# private.zsh always win. Fails without changing anything if it cannot save them.
+# private.zsh always win. Only plain one-line definitions are copied; others would
+# mean something else on their own, so they are named and stay in the backup.
+# Fails without changing anything if it cannot save them.
 save_private_zsh() {
   local private="$HOME/.config/zsh/private.zsh"
-  local line name target pop_from added=""
+  local line text name target pop_from added="" before="" quote="'\\''"
+  local separator='[;&|{(![:space:]]'
+  local value="([^][:space:]\"'\$\`;&|<>()#\\[]|'[^']*'|\"([^\"\$\`\\]|\\\\.|\\\$HOME/|\\\$\{HOME\})*\"|\\\\.|\\\$HOME/|\\\$\{HOME\})*"
+  local plain="^[[:space:]]*(alias|export)[[:space:]]+[[:alnum:]_.-]+=$value([[:space:]]+#.*|[[:space:]]*)\$"
   local -A found=()
 
   if [[ -r "$HOME/.zshrc" ]]; then
     while IFS= read -r line || [[ -n $line ]]; do
+      text=$before
+      before+="$line"$'\n'
       if [[ $line =~ ^[[:space:]]*alias[[:space:]]+([[:alnum:]_.-]+)=(.*[^[:alnum:]_])?(ssh|mosh)([^[:alnum:]_]|$) ]]; then
         name="alias ${BASH_REMATCH[1]}"
-      elif [[ $line =~ ^[[:space:]]*(export[[:space:]]+)?POP_FROM= ]]; then
+      elif [[ $line =~ ^[^#]*${separator}alias[[:space:]]+([[:alnum:]_.-]+)=(.*[^[:alnum:]_])?(ssh|mosh)([^[:alnum:]_]|$) ]]; then
+        name="alias ${BASH_REMATCH[1]}"
+      elif [[ $line =~ ^([^#]*${separator})?POP_FROM= ]]; then
         name="POP_FROM"
+        # Without "export", a separate line may export it.
+        [[ ! $line =~ ^[[:space:]]*POP_FROM= ]] || line="export $line"
       else
         continue
       fi
       grep -qxF -e "$line" config/zsh/.zshrc && continue
+      if ! [[ $line =~ $plain ]] || ! ends_at_top_level "$text" || in_shipped_zshrc "$name"; then
+        has_private_entry "$name" ||
+          echo "Note: could not move the $name entry; it stays in the ~/.zshrc backup" >&2
+        continue
+      fi
       # The last definition is the one in effect.
       found[$name]=$line
     done < "$HOME/.zshrc"
@@ -121,8 +145,6 @@ save_private_zsh() {
     if has_private_entry "$name"; then
       grep -qxF -e "$line" "$private" ||
         echo "Note: kept the $name entry in $private; the one in ~/.zshrc differs and stays in its backup" >&2
-    elif ! zsh -nf /dev/stdin <<< "$line" 2>/dev/null; then
-      echo "Note: could not move the $name entry; it stays in the ~/.zshrc backup" >&2
     else
       added+="$line"$'\n'
     fi
@@ -130,7 +152,7 @@ save_private_zsh() {
 
   if [[ -z ${found[POP_FROM]:-} ]] && ! has_private_entry POP_FROM; then
     pop_from=$(ask "Email address Pop sends from (Enter to skip): ")
-    [[ -z $pop_from ]] || added+="export POP_FROM=$(printf '%q' "$pop_from")"$'\n'
+    [[ -z $pop_from ]] || added+="export POP_FROM='${pop_from//\'/"$quote"}'"$'\n'
   fi
 
   [[ -n $added ]] || return 0
@@ -159,15 +181,32 @@ save_private_zsh() {
   (umask 077 && : >> "$target") && chmod 600 -- "$target" && printf '%s' "$added" >> "$target"
 }
 
-# Whether private.zsh already defines "alias <name>" or a variable.
+# Whether the next line after this zsh code would run on its own: not in a block,
+# function, string or here-document, nor joined to the previous line. A lone "fi"
+# is an error only there.
+ends_at_top_level() {
+  zsh -nf /dev/stdin <<< "$1" 2>/dev/null &&
+    ! zsh -nf /dev/stdin <<< "${1}fi" 2>/dev/null
+}
+
+# Whether the .zshrc shipped here uses the name of "alias <name>" itself. It would
+# override the alias, or fail to define a function of that name.
+in_shipped_zshrc() {
+  [[ $1 == "alias "* ]] || return 1
+  local name=${1#alias }
+  grep -qE -e "^(alias ${name//./\\.}=|${name//./\\.}\(\))" config/zsh/.zshrc
+}
+
+# Whether private.zsh already defines "alias <name>" or a variable, also behind a
+# condition on the same line.
 has_private_entry() {
   local private="$HOME/.config/zsh/private.zsh" pattern
   [[ -f $private ]] || return 1
   if [[ $1 == "alias "* ]]; then
-    pattern="^[[:space:]]*alias[[:space:]]+(-g[[:space:]]+)?${1#alias }="
+    pattern="^([^#]*[;&|{(])?[[:space:]]*alias[[:space:]]+(-[[:alpha:]]+[[:space:]]+)*${1#alias }="
     pattern=${pattern//./\\.}
   else
-    pattern="^[[:space:]]*((export|typeset|declare)[[:space:]]+(-[[:alpha:]]+[[:space:]]+)*)?$1="
+    pattern="^([^#]*[;&|{(])?[[:space:]]*((export|typeset|declare)[[:space:]]+(-[[:alpha:]]+[[:space:]]+)*)?$1="
   fi
   grep -qE -e "$pattern" "$private"
 }
@@ -199,7 +238,7 @@ install_zsh() {
   done
 
   if save_private_zsh; then
-    copy_with_backup config/zsh/.zshrc "$HOME/.zshrc"
+    copy_with_private_backup config/zsh/.zshrc "$HOME/.zshrc"
   else
     echo "Warning: could not save personal lines to ~/.config/zsh/private.zsh, so ~/.zshrc was left as it is" >&2
   fi
@@ -433,7 +472,7 @@ install_xcompose() {
 
   built=$(mktemp)
   ADDED="$added" awk '{ print } /^# Identification/ { printf "%s", ENVIRON["ADDED"] }' config/XCompose > "$built"
-  copy_with_backup "$built" ~/.XCompose
+  copy_with_private_backup "$built" ~/.XCompose
   rm -f "$built"
 }
 
