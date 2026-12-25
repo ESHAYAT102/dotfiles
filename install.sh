@@ -157,6 +157,13 @@ install_herdr() {
   echo "Herdr theme applied: $herdr_theme"
 }
 
+# Install a file, keeping a different existing one as <name>.~N~. A symlink is
+# renamed, so its target is left untouched.
+copy_with_backup() {
+  cmp -s "$1" "$2" && return 0
+  cp --backup=numbered "$1" "$2"
+}
+
 install_hypr() {
   mkdir -p ~/.config/hypr
   cp config/hypr/autostart.lua ~/.config/hypr/autostart.lua
@@ -168,8 +175,8 @@ install_hypr() {
   cp config/hypr/.luarc.json ~/.config/hypr/.luarc.json
   if (( REPLACE_MONITORS )); then
     mkdir -p ~/.config/hypr/color
-    cp config/hypr/color/CMN141E.icc ~/.config/hypr/color/CMN141E.icc
-    cp config/hypr/monitors.lua ~/.config/hypr/monitors.lua
+    copy_with_backup config/hypr/color/CMN141E.icc ~/.config/hypr/color/CMN141E.icc
+    copy_with_backup config/hypr/monitors.lua ~/.config/hypr/monitors.lua
   elif [[ ! -e ~/.config/hypr/monitors.lua && ! -L ~/.config/hypr/monitors.lua ]]; then
     # hyprland.lua requires this module. An empty module keeps auto-detection.
     (set -o noclobber; printf '%s\n' '-- Add local monitor settings here.' > ~/.config/hypr/monitors.lua)

@@ -20,6 +20,7 @@ Flags:
 - `--select` — choose configs from a list (needs `gum`).
 - `--replace-monitors` — when installing Hyprland, explicitly replace local
   monitor settings with this setup's display layout and color profile.
+  The files it replaces are kept as `monitors.lua.~1~`, `~2~` and so on.
   Otherwise, existing settings are kept and a new setup auto-detects displays.
 - `--theme <name>` — `clouds` or `catppuccin` (`catppuccin-mocha` also works).
   Picks the Omarchy theme plus the matching Ghostty, GTK, Yazi, and Zsh
