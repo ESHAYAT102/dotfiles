@@ -15,13 +15,18 @@ import sys
 import tempfile
 import time
 
-import cairo
-import gi
+try:
+    import cairo
+    import gi
 
-gi.require_version("Gtk", "3.0")
-gi.require_version("Gdk", "3.0")
-gi.require_version("GtkLayerShell", "0.1")
-from gi.repository import Gdk, GLib, Gtk, GtkLayerShell
+    gi.require_version("Gtk", "3.0")
+    gi.require_version("Gdk", "3.0")
+    gi.require_version("GtkLayerShell", "0.1")
+    from gi.repository import Gdk, GLib, Gtk, GtkLayerShell
+except (ImportError, ValueError) as error:
+    sys.exit(f"confetti: missing dependency: {error}\n"
+             "confetti: install GTK 3, gtk-layer-shell, PyGObject and pycairo "
+             "(Arch: python-gobject python-cairo gtk3 gtk-layer-shell)")
 
 COLORS = ("#ff4f64", "#ff8a00", "#ffd60a", "#ff5db1",
           "#9b6dff", "#5b8cff", "#31c5f4", "#72d572")
@@ -73,11 +78,22 @@ class ConfettiWindow(Gtk.Window):
                      GtkLayerShell.Edge.BOTTOM, GtkLayerShell.Edge.LEFT):
             GtkLayerShell.set_anchor(self, edge, True)
 
+        self.monitor = monitor
         self.width, self.height = geometry.width, geometry.height
         self.running = False
         self.area = Gtk.DrawingArea()
         self.area.connect("draw", self.draw)
         self.add(self.area)
+        self.connect("destroy", self.forget)
+
+    def forget(self, _window):
+        if self in windows:
+            windows.remove(self)
+
+    def matches(self, monitor):
+        geometry = monitor.get_geometry()
+        return (self.monitor == monitor
+                and (self.width, self.height) == (geometry.width, geometry.height))
 
     def fire(self):
         if not self.running:
@@ -136,15 +152,20 @@ def self_test():
 
 
 def launch():
-    global windows
     settings = Gtk.Settings.get_default()
     if settings and not settings.get_property("gtk-enable-animations"):
         return
-    if not windows:
-        display = Gdk.Display.get_default()
-        windows = [ConfettiWindow(display.get_monitor(i))
-                   for i in range(display.get_n_monitors())]
-    for window in windows:
+    # The listener outlives monitor changes, so match the windows to the
+    # monitors on every burst.
+    display = Gdk.Display.get_default()
+    monitors = [display.get_monitor(i) for i in range(display.get_n_monitors())]
+    for window in list(windows):
+        if not any(window.matches(monitor) for monitor in monitors):
+            window.destroy()
+    for monitor in monitors:
+        if not any(window.matches(monitor) for window in windows):
+            windows.append(ConfettiWindow(monitor))
+    for window in list(windows):
         window.fire()
 
 
@@ -165,15 +186,16 @@ def open_listener(fifo):
             pass
         try:
             writer = os.open(fifo, os.O_WRONLY | os.O_NONBLOCK)
+            try:
+                os.write(writer, b"1")
+            finally:
+                os.close(writer)
+            return None
         except OSError as error:
-            if error.errno != errno.ENXIO:
+            # No listener, or it exited between the open and the write.
+            if error.errno not in (errno.ENXIO, errno.EPIPE):
                 raise
-            return os.open(fifo, os.O_RDWR | os.O_NONBLOCK)
-        try:
-            os.write(writer, b"1")
-        finally:
-            os.close(writer)
-        return None
+        return os.open(fifo, os.O_RDWR | os.O_NONBLOCK)
 
 
 if __name__ == "__main__":
