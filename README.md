@@ -18,6 +18,9 @@ Flags:
 - `--all` — install every config below without prompting (default when no
   flag is given is the interactive picker, same as `--select`).
 - `--select` — choose configs from a list (needs `gum`).
+- `--replace-monitors` — when installing Hyprland, explicitly replace local
+  monitor settings with this setup's display layout and color profile.
+  Otherwise, existing settings are kept and a new setup auto-detects displays.
 - `--theme <name>` — `clouds` or `catppuccin` (`catppuccin-mocha` also works).
   Picks the Omarchy theme plus the matching Ghostty, GTK, Yazi, and Zsh
   prompt themes. Omit it to keep whatever theme is active.
